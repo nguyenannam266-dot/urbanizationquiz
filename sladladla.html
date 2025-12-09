@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Urbanisation Quiz</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Icon library -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <style>
+    /* Background */
+    body {
+      background-image: url('https://images.unsplash.com/photo-1467269204594-9661b134dd2b?q=80&w=1200');
+      background-size: cover;
+      background-attachment: fixed;
+      background-position: center;
+    }
+
+    /* Fade */
+    .fade { animation: fadeIn 0.45s ease; }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Slide Expand */
+    .slide {
+      animation: slideDown 0.4s ease;
+    }
+    @keyframes slideDown {
+      from { opacity: 0; transform: translateY(-6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+
+<body class="min-h-screen bg-black/40 p-6 flex justify-center">
+
+<div id="app" class="max-w-3xl w-full backdrop-blur-xl bg-white/80 shadow-2xl rounded-2xl p-6 fade">
+  <div class="flex items-center gap-3 mb-4">
+    <i data-lucide="building-2" class="w-7 h-7 text-sky-700"></i>
+    <h1 class="text-2xl font-bold text-slate-800">Urbanisation Quick Quiz</h1>
+  </div>
+  <p class="text-sm text-slate-600 mb-6">
+    Test your knowledge of key urbanisation concepts — answers appear immediately with explanations.
+  </p>
+
+  <div id="quiz-section"></div>
+</div>
+
+<script>
+lucide.createIcons();
+
+/* ------------------------------ DATA WITH EXPLANATION (Vietnamese) ------------------------------ */
+const QUESTIONS = [
+  {
+    q: "Rapid urban __________ often results in low-density suburbs.",
+    a: ["heritage","sprawl","compactness","resilience"],
+    c: "sprawl",
+    explanation: "<b>Ý câu:</b> Nói đến hiện tượng thành phố mở rộng nhanh nhưng không theo quy hoạch, tạo ra các khu dân cư rải rác, chiếm đất nông nghiệp.<br><b>Từ đúng:</b> sprawl (urban sprawl) — thuật ngữ chỉ sự mở rộng đô thị theo chiều ngang, thường thiếu kế hoạch.<br><b>Tại sao đúng:</b> Urban sprawl mô tả chính xác 'low-density suburbs' và 'consumption of farmland'.<br><b>Tại sao các lựa chọn khác sai:</b> heritage (di sản) không liên quan; compactness trái nghĩa; resilience là khả năng phục hồi, không phải mô tả mở rộng."
+  },
+  {
+    q: "Many rural migrants first settle in informal __________ lacking services.",
+    a: ["settlements","corridors","precincts","enterprises"],
+    c: "settlements",
+    explanation: "<b>Ý câu:</b> Nhiều người di cư từ nông thôn đến thành phố sống ban đầu ở những khu không chính thức, không giấy tờ, thiếu dịch vụ.<br><b>Từ đúng:</b> informal settlements = khu ổ chuột/khu cư trú không chính thức.<br><b>Tại sao đúng:</b> settlements mang nghĩa 'khu dân cư'; khi kết hợp với informal là cụm cố định.<br><b>Tại sao các lựa chọn khác sai:</b> corridors là hành lang giao thông; precincts là khu vực pháp lý; enterprises là doanh nghiệp — không phù hợp."
+  },
+  {
+    q: "Waste becomes difficult to manage when population exceeds ecological __________.",
+    a: ["firewall","capacity","canvas","protocol"],
+    c: "capacity",
+    explanation: "<b>Ý câu:</b> Khi dân số tăng quá nhanh, khả năng hệ sinh thái/đô thị xử lý rác thải, nước, năng lượng bị quá tải.<br><b>Từ đúng:</b> capacity (sức chứa, năng lực) — 'ecological capacity' = khả năng môi trường tiếp nhận và tái tạo.<br><b>Tại sao đúng:</b> 'exceeds capacity' là cụm tự nhiên diễn tả quá tải hệ sinh thái.<br><b>Tại sao các lựa chọn khác sai:</b> firewall, canvas, protocol không diễn đạt ý 'sức chứa'."
+  },
+  {
+    q: "Expansion in the __________ zone blurs rural and city boundaries.",
+    a: ["peri-urban","glacial","maritime","volcanic"],
+    c: "peri-urban",
+    explanation: "<b>Ý câu:</b> Nói tới vùng đệm giữa nông thôn và đô thị — nơi chức năng nông nghiệp và thành phố đan xen.<br><b>Từ đúng:</b> peri-urban = khu vực ven đô, vừa có nông nghiệp vừa có hoạt động đô thị.<br><b>Tại sao đúng:</b> Thuật ngữ chuyên ngành dùng để mô tả 'blurring boundary'.<br><b>Tại sao các lựa chọn khác sai:</b> glacial, maritime, volcanic là các dạng địa lý khác, không phù hợp."
+  },
+  {
+    q: "Urban planners aim to reduce socio-economic __________.",
+    a: ["amplifiers","disparities","exposures","sediments"],
+    c: "disparities",
+    explanation: "<b>Ý câu:</b> Kế hoạch đô thị cố gắng giảm sự chênh lệch giàu-nghèo, khác biệt về điều kiện sống.<br><b>Từ đúng:</b> socio-economic disparities = khác biệt kinh tế - xã hội.<br><b>Tại sao đúng:</b> disparities trực tiếp chỉ sự không công bằng/không bằng nhau.<br><b>Tại sao các lựa chọn khác sai:</b> amplifiers, exposures, sediments không mang nghĩa 'chênh lệch xã hội'."
+  },
+  {
+    q: "Neighbourhoods experiencing __________ see rising rents and displacement.",
+    a: ["gentrification","decentralisation","diversification","irrigation"],
+    c: "gentrification",
+    explanation: "<b>Ý câu:</b> Quá trình cải tạo nâng cấp khu vực khiến giá thuê tăng, người dân thu nhập thấp bị đẩy đi.<br><b>Từ đúng:</b> gentrification = tái thiết khu dân cư, thay đổi nhân khẩu.<br><b>Tại sao đúng:</b> Gentrification bao gồm đầu tư, thay đổi cư dân, tăng giá bất động sản.<br><b>Tại sao các lựa chọn khác sai:</b> decentralisation là phân tán; diversification là đa dạng hóa; irrigation là tưới tiêu."
+  },
+  {
+    q: "Transit-oriented __________ encourages compact living.",
+    a: ["excavation","development","isolation","erosion"],
+    c: "development",
+    explanation: "<b>Ý câu:</b> Mô hình phát triển bám theo giao thông công cộng để khuyến khích sống gần trạm, giảm xe cá nhân.<br><b>Từ đúng:</b> transit-oriented development (TOD) — phát triển quanh giao thông công cộng.<br><b>Tại sao đúng:</b> development là từ đi kèm cố định với transit-oriented.<br><b>Tại sao các lựa chọn khác sai:</b> excavation, isolation, erosion không diễn tả quy hoạch/đầu tư."
+  },
+  {
+    q: "A city’s carbon __________ increases with car dependence.",
+    a: ["wavelength","footprint","subsidy","trajectory"],
+    c: "footprint",
+    explanation: "<b>Ý câu:</b> Khi dùng ô tô nhiều, lượng khí thải và tác động môi trường của thành phố tăng.<br><b>Từ đúng:</b> carbon footprint = lượng khí nhà kính do hoạt động con người.<br><b>Tại sao đúng:</b> Footprint là thuật ngữ chuyên ngành dùng để đo tác động carbon.<br><b>Tại sao các lựa chọn khác sai:</b> wavelength, subsidy, trajectory không diễn tả 'lượng phát thải'."
+  },
+  {
+    q: "Many megacities face labour market __________ when jobs are limited.",
+    a: ["saturation","fertilisation","fragmentation","insulation"],
+    c: "saturation",
+    explanation: "<b>Ý câu:</b> Thị trường lao động bị 'bão hòa': quá nhiều lao động cho cùng số việc.<br><b>Từ đúng:</b> saturation = trạng thái bão hòa.<br><b>Tại sao đúng:</b> Mô tả chính xác khi cung lao động vượt cầu.<br><b>Tại sao các lựa chọn khác sai:</b> fertilisation, fragmentation, insulation không phù hợp ngữ cảnh."
+  },
+  {
+    q: "Mixed-use __________ reduces commuting distances.",
+    a: ["zoning","drilling","excavation","broadcasting"],
+    c: "zoning",
+    explanation: "<b>Ý câu:</b> Thiết kế khu vực cho phép nhà ở, thương mại, văn phòng cùng tồn tại giúp giảm đi lại.<br><b>Từ đúng:</b> mixed-use zoning = phân vùng hỗn hợp.<br><b>Tại sao đúng:</b> Zoning điều chỉnh sử dụng đất; mixed-use zoning cho phép đa chức năng, giảm commuting.<br><b>Tại sao các lựa chọn khác sai:</b> drilling, excavation, broadcasting không phải thuật ngữ quy hoạch."
+  },
+  {
+    q: "Overcrowded cities often have transportation __________.",
+    a: ["clarity","corridors","bottlenecks","neutrality"],
+    c: "bottlenecks",
+    explanation: "<b>Ý câu:</b> Nút cổ chai giao thông: điểm tắc nghẽn làm giảm lưu thông.<br><b>Từ đúng:</b> bottlenecks = nơi tắc nghẽn giao thông.<br><b>Tại sao đúng:</b> Mô tả đúng tình trạng hệ thống không đủ công suất.<br><b>Tại sao các lựa chọn khác sai:</b> clarity sai ngữ cảnh; corridors là hành lang; neutrality không liên quan."
+  },
+  {
+    q: "Environmental stress rises when cities exceed carrying __________.",
+    a: ["incentive","capacity","symmetry","vibration"],
+    c: "capacity",
+    explanation: "<b>Ý câu:</b> Khi vượt quá 'sức chịu đựng' (carrying capacity), tài nguyên không đáp ứng được nhu cầu.<br><b>Từ đúng:</b> carrying capacity = khả năng hỗ trợ dân số/tài nguyên.<br><b>Tại sao đúng:</b> 'Surpass carrying capacity' là cụm thường dùng trong môi trường và đô thị.<br><b>Tại sao các lựa chọn khác sai:</b> incentive, symmetry, vibration không diễn đạt 'sức chứa'."
+  },
+  {
+    q: "Informal workers frequently operate in the shadow __________.",
+    a: ["blueprint","landscape","sector","algorithm"],
+    c: "sector",
+    explanation: "<b>Ý câu:</b> Công ăn việc làm ở khu vực phi chính thức, không được quản lý bằng luật chính thức.<br><b>Từ đúng:</b> shadow sector / informal sector = nền kinh tế ngầm/phi chính thức.<br><b>Tại sao đúng:</b> Sector gắn với danh từ 'shadow/informal' để chỉ lĩnh vực kinh tế.<br><b>Tại sao các lựa chọn khác sai:</b> blueprint là bản thiết kế; landscape chung chung; algorithm là thuật toán."
+  },
+  {
+    q: "Governments invest in green __________ to reduce pollution.",
+    a: ["infrastructure","intersection","migration","arbitration"],
+    c: "infrastructure",
+    explanation: "<b>Ý câu:</b> Đầu tư vào các công trình hạ tầng thân thiện môi trường để giảm ô nhiễm.<br><b>Từ đúng:</b> green infrastructure = hệ thống hạ tầng xanh (rừng đô thị, mặt đường thấm nước...).<br><b>Tại sao đúng:</b> Infrastructure chỉ các công trình, 'green' định nghĩa loại thân thiện môi trường.<br><b>Tại sao các lựa chọn khác sai:</b> intersection giao lộ; migration di cư; arbitration trọng tài."
+  },
+  {
+    q: "Cities grow economically through industrial __________.",
+    a: ["deforestation","agglomeration","erosion","translation"],
+    c: "agglomeration",
+    explanation: "<b>Ý câu:</b> Khi các khu công nghiệp tập trung gần nút giao thông, đô thị được hưởng lợi về kinh tế.<br><b>Từ đúng:</b> agglomeration = hiệu ứng tập trung kinh tế.<br><b>Tại sao đúng:</b> Agglomeration mô tả lợi ích từ việc doanh nghiệp tập trung (spillovers, nhà cung ứng...).<br><b>Tại sao các lựa chọn khác sai:</b> deforestation phá rừng; erosion xói mòn; translation là dịch thuật."
+  }
+];
+
+/* ------------------------------ LOGIC ------------------------------ */
+
+let index = 0;
+let answers = {};
+
+function renderQuiz() {
+  const q = QUESTIONS[index];
+  const userAns = answers[index];
+  const total = QUESTIONS.length;
+
+  document.getElementById("quiz-section").innerHTML = `
+    <div class="fade">
+
+      <!-- Question header -->
+      <div class="flex justify-between mb-4">
+        <div class="text-sm text-slate-500 flex items-center gap-1">
+          <i data-lucide="map-pin" class="w-4 h-4"></i> Question
+        </div>
+        <div class="text-lg font-semibold">${index+1} / ${total}</div>
+      </div>
+
+      <!-- Question card -->
+      <div class="p-5 border rounded-xl bg-white/70 shadow-md mb-4 fade">
+        <p class="font-semibold text-slate-800 text-lg mb-4">
+          ${q.q}
+        </p>
+
+        <!-- Options -->
+        ${q.a.map(opt => `
+          <button onclick="choose('${opt}')"
+            class="w-full text-left p-3 rounded-lg mb-2 border transition-all duration-200
+              ${userAns===opt 
+                ? (opt===q.c 
+                    ? 'border-emerald-500 bg-emerald-100' 
+                    : 'border-rose-500 bg-rose-100')
+                : 'border-slate-300 bg-white hover:bg-slate-100'}">
+            ${opt}
+          </button>
+        `).join("")}
+
+        <!-- Answer + Explanation -->
+        ${userAns ? `
+          <div class="mt-4 p-4 border rounded-lg bg-slate-50 slide
+              ${userAns===q.c ? 'border-emerald-400' : 'border-rose-400'}">
+
+            <p class="text-sm">
+              <b>Correct answer:</b>
+              <span class="text-emerald-600">${q.c}</span>
+            </p>
+
+            <p class="text-sm mt-1">
+              Your answer:
+              <span class="${userAns===q.c?'text-emerald-600':'text-rose-600'} font-semibold">${userAns}</span>
+            </p>
+
+            <div class="mt-3 p-3 rounded-lg bg-white border border-slate-200">
+              <p class="text-sm text-slate-700">
+                <b>Explanation:</b> ${q.explanation}
+              </p>
+            </div>
+
+          </div>
+        ` : ""}
+
+      </div>
+
+      <!-- Navigation buttons -->
+      <div class="flex justify-between items-center">
+        <button onclick="prev()" ${index===0?'disabled':''}
+          class="px-4 py-2 rounded-lg border bg-white hover:bg-slate-100 disabled:opacity-40">
+          Previous
+        </button>
+
+        <button onclick="next()"
+          class="px-4 py-2 rounded-lg bg-sky-700 text-white hover:bg-sky-800">
+          ${index < total - 1 ? 'Next' : 'Finish'}
+        </button>
+      </div>
+
+      <!-- Progress bar -->
+      <div class="w-full bg-slate-300 h-2 mt-5 rounded-full">
+        <div class="h-2 bg-sky-600 rounded-full" style="width:${((index+1)/total)*100}%"></div>
+      </div>
+
+    </div>
+  `;
+
+  lucide.createIcons();
+}
+
+function choose(opt) {
+  answers[index] = opt;
+  renderQuiz();
+}
+
+function next() {
+  if (index < QUESTIONS.length - 1) index++;
+  else showScore();
+  renderQuiz();
+}
+
+function prev() {
+  if (index > 0) index--;
+  renderQuiz();
+}
+
+function showScore() {
+  let correct = 0;
+  QUESTIONS.forEach((q, i) => {
+    if (answers[i] === q.c) correct++;
+  });
+
+  document.getElementById("quiz-section").innerHTML = `
+    <div class="fade text-center p-6 rounded-xl bg-white/80 border shadow">
+      <i data-lucide="trophy" class="w-10 h-10 text-amber-500 mx-auto mb-3"></i>
+      <h2 class="text-2xl font-bold">Quiz Completed</h2>
+
+      <p class="text-lg mt-2">Score: <b>${correct}</b> / ${QUESTIONS.length}</p>
+      <p class="text-slate-600 mt-1">(${Math.round(correct/QUESTIONS.length*100)}%)</p>
+
+      <button onclick="restart()"
+        class="mt-5 px-5 py-2 bg-sky-700 text-white rounded-lg hover:bg-sky-800 transition">
+        Retake Quiz
+      </button>
+    </div>
+  `;
+
+  lucide.createIcons();
+}
+
+function restart() {
+  answers = {};
+  index = 0;
+  renderQuiz();
+}
+
+renderQuiz();
+</script>
+</body>
+</html>
