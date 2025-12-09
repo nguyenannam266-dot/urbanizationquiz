@@ -1,231 +1,241 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="vi">
 <head>
-  <meta charset="UTF-8">
-  <title>Urbanisation Quiz</title>
+  <meta charset="utf-8" />
+  <title>Urbanisation Quiz — Full</title>
   <script src="https://cdn.tailwindcss.com"></script>
-
-  <!-- Icon library -->
   <script src="https://unpkg.com/lucide@latest"></script>
 
   <style>
     /* Background */
     body {
-      background-image: url('https://images.unsplash.com/photo-1467269204594-9661b134dd2b?q=80&w=1200');
+      background-image: url('https://images.unsplash.com/photo-1467269204594-9661b134dd2b?q=80&w=1600');
       background-size: cover;
       background-attachment: fixed;
       background-position: center;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
     }
 
-    /* Fade */
+    /* Basic animations */
     .fade { animation: fadeIn 0.45s ease; }
     @keyframes fadeIn {
       from { opacity: 0; transform: translateY(12px); }
-      to { opacity: 1; transform: translateY(0); }
+      to   { opacity: 1; transform: translateY(0); }
     }
 
-    /* Slide Expand */
-    .slide {
-      animation: slideDown 0.4s ease;
-    }
+    .slide { animation: slideDown 0.4s ease; }
     @keyframes slideDown {
       from { opacity: 0; transform: translateY(-6px); }
-      to { opacity: 1; transform: translateY(0); }
+      to   { opacity: 1; transform: translateY(0); }
     }
+
+    /* Urban expand (subtle) */
+    .urban-expand { animation: expandMap 0.55s ease-out; }
+    @keyframes expandMap {
+      0% { opacity: 0; transform: scale(0.98) translateY(8px); filter: blur(3px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); filter: blur(0); }
+    }
+
+    /* Responsive for large screens (PC / TV) */
+    @media (min-width: 1280px) {
+      #app { max-width: 1100px !important; padding: 48px !important; border-radius: 28px !important; }
+      .question-text { font-size: 1.55rem !important; }
+      #quiz-section button.option { font-size: 1.05rem !important; padding: 14px 20px !important; }
+      .explain-text { font-size: 1.05rem !important; }
+    }
+    @media (min-width: 1800px) {
+      #app { max-width: 1300px !important; padding: 64px !important; }
+      .question-text { font-size: 1.9rem !important; }
+      #quiz-section button.option { font-size: 1.25rem !important; padding: 18px 26px !important; }
+      .explain-text { font-size: 1.2rem !important; }
+    }
+
+    /* Explanation box visibility */
+    .explain-box { display: none; }
+    .explain-box.show { display: block; }
+
+    /* Improve button appearance */
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
   </style>
 </head>
+<body class="min-h-screen bg-black/40 p-8 flex justify-center items-start">
 
-<body class="min-h-screen bg-black/40 p-6 flex justify-center">
+  <div id="app" class="w-full max-w-4xl backdrop-blur-xl bg-white/85 shadow-2xl rounded-2xl p-7 mt-8 fade urban-expand">
+    <div class="flex items-center gap-3 mb-4">
+      <i data-lucide="building-2" class="w-8 h-8 text-sky-700"></i>
+      <h1 class="text-3xl font-bold text-slate-800">Urbanisation Quick Quiz</h1>
+    </div>
 
-<div id="app" class="max-w-3xl w-full backdrop-blur-xl bg-white/80 shadow-2xl rounded-2xl p-6 fade">
-  <div class="flex items-center gap-3 mb-4">
-    <i data-lucide="building-2" class="w-7 h-7 text-sky-700"></i>
-    <h1 class="text-2xl font-bold text-slate-800">Urbanisation Quick Quiz</h1>
+    <p class="text-base text-slate-600 mb-6">Test your knowledge of key urbanisation concepts — nhấn vào đáp án rồi bấm "Xem giải thích" để đọc kỹ.</p>
+
+    <div id="quiz-section"></div>
   </div>
-  <p class="text-sm text-slate-600 mb-6">
-    Test your knowledge of key urbanisation concepts — answers appear immediately with explanations.
-  </p>
-
-  <div id="quiz-section"></div>
-</div>
 
 <script>
 lucide.createIcons();
 
-/* ------------------------------ DATA WITH EXPLANATION (Vietnamese) ------------------------------ */
+/* ------------------------------ QUESTIONS (15) with full Vietnamese explanations ------------------------------ */
 const QUESTIONS = [
   {
-    q: "Rapid urban __________ often results in low-density suburbs.",
+    q: "Rapid urban __________ often results in low-density suburbs and the consumption of surrounding agricultural land.",
     a: ["heritage","sprawl","compactness","resilience"],
     c: "sprawl",
-    explanation: "<b>Ý câu:</b> Nói đến hiện tượng thành phố mở rộng nhanh nhưng không theo quy hoạch, tạo ra các khu dân cư rải rác, chiếm đất nông nghiệp.<br><b>Từ đúng:</b> sprawl (urban sprawl) — thuật ngữ chỉ sự mở rộng đô thị theo chiều ngang, thường thiếu kế hoạch.<br><b>Tại sao đúng:</b> Urban sprawl mô tả chính xác 'low-density suburbs' và 'consumption of farmland'.<br><b>Tại sao các lựa chọn khác sai:</b> heritage (di sản) không liên quan; compactness trái nghĩa; resilience là khả năng phục hồi, không phải mô tả mở rộng."
+    explain: "<b>Ý câu:</b> Nói đến hiện tượng thành phố mở rộng nhanh nhưng không theo quy hoạch, tạo ra các khu dân cư rải rác, chiếm đất nông nghiệp.<br><b>Từ đúng:</b> sprawl (urban sprawl) là thuật ngữ chuyên ngành chỉ sự mở rộng đô thị theo chiều ngang, thường thiếu kế hoạch.<br><b>Tại sao đúng:</b> Urban sprawl mô tả chính xác “low-density suburbs” và “consumption of farmland”.<br><b>Tại sao các lựa chọn khác sai:</b> heritage (di sản) không liên quan; compactness trái nghĩa; resilience là khả năng phục hồi, không phải mô tả mở rộng."
   },
   {
-    q: "Many rural migrants first settle in informal __________ lacking services.",
+    q: "Many rural migrants first settle in informal __________ lacking legal ownership and basic services.",
     a: ["settlements","corridors","precincts","enterprises"],
     c: "settlements",
-    explanation: "<b>Ý câu:</b> Nhiều người di cư từ nông thôn đến thành phố sống ban đầu ở những khu không chính thức, không giấy tờ, thiếu dịch vụ.<br><b>Từ đúng:</b> informal settlements = khu ổ chuột/khu cư trú không chính thức.<br><b>Tại sao đúng:</b> settlements mang nghĩa 'khu dân cư'; khi kết hợp với informal là cụm cố định.<br><b>Tại sao các lựa chọn khác sai:</b> corridors là hành lang giao thông; precincts là khu vực pháp lý; enterprises là doanh nghiệp — không phù hợp."
+    explain: "<b>Ý câu:</b> Nhiều người di cư từ nông thôn đến thành phố sống ban đầu ở những khu không chính thức, không giấy tờ, thiếu dịch vụ.<br><b>Từ đúng:</b> informal settlements = khu ổ chuột/khu cư trú không chính thức — từ chuyên dụng.<br><b>Tại sao đúng:</b> settlements mang nghĩa “khu dân cư/khu định cư”; khi kết hợp với informal là cụm cố định.<br><b>Tại sao các lựa chọn khác sai:</b> corridors là hành lang giao thông; precincts là khu vực pháp lý có quy hoạch; enterprises là doanh nghiệp — không phù hợp ngữ cảnh nhà ở."
   },
   {
-    q: "Waste becomes difficult to manage when population exceeds ecological __________.",
+    q: "Cities struggle to manage waste when population exceeds the urban ecological __________.",
     a: ["firewall","capacity","canvas","protocol"],
     c: "capacity",
-    explanation: "<b>Ý câu:</b> Khi dân số tăng quá nhanh, khả năng hệ sinh thái/đô thị xử lý rác thải, nước, năng lượng bị quá tải.<br><b>Từ đúng:</b> capacity (sức chứa, năng lực) — 'ecological capacity' = khả năng môi trường tiếp nhận và tái tạo.<br><b>Tại sao đúng:</b> 'exceeds capacity' là cụm tự nhiên diễn tả quá tải hệ sinh thái.<br><b>Tại sao các lựa chọn khác sai:</b> firewall, canvas, protocol không diễn đạt ý 'sức chứa'."
+    explain: "<b>Ý câu:</b> Khi dân số tăng quá nhanh, khả năng hệ sinh thái/đô thị xử lý rác thải, nước, năng lượng bị quá tải.<br><b>Từ đúng:</b> capacity (sức chứa, năng lực) hợp nghĩa: “ecological capacity” = khả năng môi trường/ hệ sinh thái tiếp nhận và tái tạo tài nguyên.<br><b>Tại sao đúng:</b> “exceeds capacity” là cụm rất tự nhiên.<br><b>Tại sao các lựa chọn khác sai:</b> firewall, canvas, protocol không diễn đạt ý “sức chứa” của môi trường."
   },
   {
-    q: "Expansion in the __________ zone blurs rural and city boundaries.",
+    q: "Expansion in the __________ zone blurs the boundary between rural land uses and metropolitan functions.",
     a: ["peri-urban","glacial","maritime","volcanic"],
     c: "peri-urban",
-    explanation: "<b>Ý câu:</b> Nói tới vùng đệm giữa nông thôn và đô thị — nơi chức năng nông nghiệp và thành phố đan xen.<br><b>Từ đúng:</b> peri-urban = khu vực ven đô, vừa có nông nghiệp vừa có hoạt động đô thị.<br><b>Tại sao đúng:</b> Thuật ngữ chuyên ngành dùng để mô tả 'blurring boundary'.<br><b>Tại sao các lựa chọn khác sai:</b> glacial, maritime, volcanic là các dạng địa lý khác, không phù hợp."
+    explain: "<b>Ý câu:</b> Nói tới vùng đệm giữa nông thôn và đô thị — nơi chức năng nông nghiệp và thành phố đan xen.<br><b>Từ đúng:</b> peri-urban = khu vực ven đô, vừa có nông nghiệp vừa có hoạt động đô thị.<br><b>Tại sao đúng:</b> Thuật ngữ chuyên ngành dùng để mô tả “blurring boundary”.<br><b>Tại sao các lựa chọn khác sai:</b> glacial, maritime, volcanic đều chỉ loại vùng địa lý khác, không phù hợp."
   },
   {
-    q: "Urban planners aim to reduce socio-economic __________.",
+    q: "Urban planners work to narrow socio-economic __________ through inclusive policies on education and housing.",
     a: ["amplifiers","disparities","exposures","sediments"],
     c: "disparities",
-    explanation: "<b>Ý câu:</b> Kế hoạch đô thị cố gắng giảm sự chênh lệch giàu-nghèo, khác biệt về điều kiện sống.<br><b>Từ đúng:</b> socio-economic disparities = khác biệt kinh tế - xã hội.<br><b>Tại sao đúng:</b> disparities trực tiếp chỉ sự không công bằng/không bằng nhau.<br><b>Tại sao các lựa chọn khác sai:</b> amplifiers, exposures, sediments không mang nghĩa 'chênh lệch xã hội'."
+    explain: "<b>Ý câu:</b> Kế hoạch đô thị cố gắng giảm sự chênh lệch giàu-nghèo, khác biệt về điều kiện sống.<br><b>Từ đúng:</b> socio-economic disparities = khác biệt kinh tế - xã hội.<br><b>Tại sao đúng:</b> disparities trực tiếp chỉ sự không công bằng/không bằng nhau.<br><b>Tại sao các lựa chọn khác sai:</b> amplifiers, exposures, sediments không mang nghĩa “chênh lệch xã hội”."
   },
   {
-    q: "Neighbourhoods experiencing __________ see rising rents and displacement.",
+    q: "Neighbourhoods experiencing __________ see rising rents and displacement of long-term, low-income residents.",
     a: ["gentrification","decentralisation","diversification","irrigation"],
     c: "gentrification",
-    explanation: "<b>Ý câu:</b> Quá trình cải tạo nâng cấp khu vực khiến giá thuê tăng, người dân thu nhập thấp bị đẩy đi.<br><b>Từ đúng:</b> gentrification = tái thiết khu dân cư, thay đổi nhân khẩu.<br><b>Tại sao đúng:</b> Gentrification bao gồm đầu tư, thay đổi cư dân, tăng giá bất động sản.<br><b>Tại sao các lựa chọn khác sai:</b> decentralisation là phân tán; diversification là đa dạng hóa; irrigation là tưới tiêu."
+    explain: "<b>Ý câu:</b> Quá trình cải tạo nâng cấp khu vực khiến giá thuê tăng, người dân thu nhập thấp bị đẩy đi.<br><b>Từ đúng:</b> gentrification là thuật ngữ diễn tả chính xác hiện tượng này.<br><b>Tại sao đúng:</b> Gentrification bao gồm đầu tư, thay đổi nhân khẩu, tăng giá bất động sản.<br><b>Tại sao các lựa chọn khác sai:</b> decentralisation là phân tán hoạt động; diversification là đa dạng hóa; irrigation là tưới tiêu — không phù hợp."
   },
   {
-    q: "Transit-oriented __________ encourages compact living.",
+    q: "Transit-oriented __________ encourages compact living patterns around public transport hubs.",
     a: ["excavation","development","isolation","erosion"],
     c: "development",
-    explanation: "<b>Ý câu:</b> Mô hình phát triển bám theo giao thông công cộng để khuyến khích sống gần trạm, giảm xe cá nhân.<br><b>Từ đúng:</b> transit-oriented development (TOD) — phát triển quanh giao thông công cộng.<br><b>Tại sao đúng:</b> development là từ đi kèm cố định với transit-oriented.<br><b>Tại sao các lựa chọn khác sai:</b> excavation, isolation, erosion không diễn tả quy hoạch/đầu tư."
+    explain: "<b>Ý câu:</b> Mô hình phát triển bám theo giao thông công cộng để khuyến khích sống gần trạm, giảm xe cá nhân.<br><b>Từ đúng:</b> transit-oriented development (TOD) là khái niệm chuyên môn: phát triển đô thị xoay quanh giao thông công cộng.<br><b>Tại sao đúng:</b> development là từ đi kèm cố định với transit-oriented.<br><b>Tại sao các lựa chọn khác sai:</b> excavation, isolation, erosion không diễn tả chính sách qui hoạch/đầu tư."
   },
   {
-    q: "A city’s carbon __________ increases with car dependence.",
+    q: "A city’s carbon __________ rises sharply when residents depend heavily on private vehicles.",
     a: ["wavelength","footprint","subsidy","trajectory"],
     c: "footprint",
-    explanation: "<b>Ý câu:</b> Khi dùng ô tô nhiều, lượng khí thải và tác động môi trường của thành phố tăng.<br><b>Từ đúng:</b> carbon footprint = lượng khí nhà kính do hoạt động con người.<br><b>Tại sao đúng:</b> Footprint là thuật ngữ chuyên ngành dùng để đo tác động carbon.<br><b>Tại sao các lựa chọn khác sai:</b> wavelength, subsidy, trajectory không diễn tả 'lượng phát thải'."
+    explain: "<b>Ý câu:</b> Khi dùng ô tô nhiều, lượng khí thải và tác động môi trường của thành phố tăng.<br><b>Từ đúng:</b> carbon footprint = lượng khí nhà kính do hoạt động con người gây ra.<br><b>Tại sao đúng:</b> Footprint là từ chuyên ngành dùng với carbon.<br><b>Tại sao các lựa chọn khác sai:</b> wavelength, subsidy, trajectory không diễn tả “lượng phát thải”."
   },
   {
-    q: "Many megacities face labour market __________ when jobs are limited.",
+    q: "Many megacities face labour market __________ as the number of job seekers exceeds available skilled positions .",
     a: ["saturation","fertilisation","fragmentation","insulation"],
     c: "saturation",
-    explanation: "<b>Ý câu:</b> Thị trường lao động bị 'bão hòa': quá nhiều lao động cho cùng số việc.<br><b>Từ đúng:</b> saturation = trạng thái bão hòa.<br><b>Tại sao đúng:</b> Mô tả chính xác khi cung lao động vượt cầu.<br><b>Tại sao các lựa chọn khác sai:</b> fertilisation, fragmentation, insulation không phù hợp ngữ cảnh."
+    explain: "<b>Ý câu:</b> Thị trường lao động bị “bão hòa”: quá nhiều lao động cho cùng số việc.<br><b>Từ đúng:</b> saturation = trạng thái bão hòa, quá đầy.<br><b>Tại sao đúng:</b> Mô tả chính xác khi cung lao động vượt cầu.<br><b>Tại sao các lựa chọn khác sai:</b> fertilisation, fragmentation, insulation không khớp nghĩa."
   },
   {
-    q: "Mixed-use __________ reduces commuting distances.",
+    q: "Mixed-use __________ is important for reducing commuting distances and creating walkable urban spaces.",
     a: ["zoning","drilling","excavation","broadcasting"],
     c: "zoning",
-    explanation: "<b>Ý câu:</b> Thiết kế khu vực cho phép nhà ở, thương mại, văn phòng cùng tồn tại giúp giảm đi lại.<br><b>Từ đúng:</b> mixed-use zoning = phân vùng hỗn hợp.<br><b>Tại sao đúng:</b> Zoning điều chỉnh sử dụng đất; mixed-use zoning cho phép đa chức năng, giảm commuting.<br><b>Tại sao các lựa chọn khác sai:</b> drilling, excavation, broadcasting không phải thuật ngữ quy hoạch."
+    explain: "<b>Ý câu:</b> Thiết kế khu vực cho phép nhà ở, thương mại, văn phòng cùng tồn tại giúp giảm đi lại.<br><b>Từ đúng:</b> mixed-use zoning = phân vùng hỗn hợp; zoning là công cụ quy hoạch định chức năng không gian.<br><b>Tại sao đúng:</b> Zoning điều chỉnh sử dụng đất; mixed-use zoning cho phép đa chức năng, giảm commuting.<br><b>Tại sao các lựa chọn khác sai:</b> drilling, excavation, broadcasting không phải thuật ngữ quy hoạch không gian."
   },
   {
-    q: "Overcrowded cities often have transportation __________.",
+    q: "Overcrowded cities often develop transportation __________, where existing roads or rail systems cannot handle peak-hour demand.",
     a: ["clarity","corridors","bottlenecks","neutrality"],
     c: "bottlenecks",
-    explanation: "<b>Ý câu:</b> Nút cổ chai giao thông: điểm tắc nghẽn làm giảm lưu thông.<br><b>Từ đúng:</b> bottlenecks = nơi tắc nghẽn giao thông.<br><b>Tại sao đúng:</b> Mô tả đúng tình trạng hệ thống không đủ công suất.<br><b>Tại sao các lựa chọn khác sai:</b> clarity sai ngữ cảnh; corridors là hành lang; neutrality không liên quan."
+    explain: "<b>Ý câu:</b> Nút cổ chai giao thông: điểm tắc nghẽn làm giảm lưu thông.<br><b>Từ đúng:</b> bottlenecks = nơi tắc nghẽn, phổ biến trong phân tích giao thông.<br><b>Tại sao đúng:</b> Mô tả đúng tình trạng hệ thống không đủ công suất.<br><b>Tại sao các lựa chọn khác sai:</b> clarity (rõ ràng) sai ngữ cảnh; corridors là hành lang; neutrality không liên quan."
   },
   {
-    q: "Environmental stress rises when cities exceed carrying __________.",
+    q: "Environmental stress increases when cities surpass their carrying __________, placing pressure on water, housing, and energy supplies.",
     a: ["incentive","capacity","symmetry","vibration"],
     c: "capacity",
-    explanation: "<b>Ý câu:</b> Khi vượt quá 'sức chịu đựng' (carrying capacity), tài nguyên không đáp ứng được nhu cầu.<br><b>Từ đúng:</b> carrying capacity = khả năng hỗ trợ dân số/tài nguyên.<br><b>Tại sao đúng:</b> 'Surpass carrying capacity' là cụm thường dùng trong môi trường và đô thị.<br><b>Tại sao các lựa chọn khác sai:</b> incentive, symmetry, vibration không diễn đạt 'sức chứa'."
+    explain: "<b>Ý câu:</b> Khi vượt quá “sức chịu đựng” (carrying capacity), tài nguyên không đáp ứng được nhu cầu.<br><b>Từ đúng:</b> carrying capacity là khái niệm sinh thái: khả năng hỗ trợ dân số.<br><b>Tại sao đúng:</b> “Surpass carrying capacity” là cụm thường dùng trong môi trường và đô thị.<br><b>Tại sao các lựa chọn khác sai:</b> incentive, symmetry, vibration không diễn đạt “sức chứa”/khả năng đáp ứng."
   },
   {
-    q: "Informal workers frequently operate in the shadow __________.",
+    q: "Informal workers in rapidly urbanising regions frequently operate within the shadow __________, outside official regulation or taxation.",
     a: ["blueprint","landscape","sector","algorithm"],
     c: "sector",
-    explanation: "<b>Ý câu:</b> Công ăn việc làm ở khu vực phi chính thức, không được quản lý bằng luật chính thức.<br><b>Từ đúng:</b> shadow sector / informal sector = nền kinh tế ngầm/phi chính thức.<br><b>Tại sao đúng:</b> Sector gắn với danh từ 'shadow/informal' để chỉ lĩnh vực kinh tế.<br><b>Tại sao các lựa chọn khác sai:</b> blueprint là bản thiết kế; landscape chung chung; algorithm là thuật toán."
+    explain: "<b>Ý câu:</b> Công ăn việc làm ở khu vực phi chính thức, không được quản lý bằng luật chính thức.<br><b>Từ đúng:</b> shadow sector hay informal sector là cụm chỉ nền kinh tế ngầm/phi chính thức.<br><b>Tại sao đúng:</b> sector gắn với danh từ “shadow/informal” để chỉ lĩnh vực kinh tế.<br><b>Tại sao các lựa chọn khác sai:</b> blueprint là bản thiết kế; landscape chung chung; algorithm là thuật toán — không phù hợp."
   },
   {
-    q: "Governments invest in green __________ to reduce pollution.",
+    q: "Governments invest in green __________ to reduce pollution, including urban forests, permeable pavements, and eco-friendly drainage systems.",
     a: ["infrastructure","intersection","migration","arbitration"],
     c: "infrastructure",
-    explanation: "<b>Ý câu:</b> Đầu tư vào các công trình hạ tầng thân thiện môi trường để giảm ô nhiễm.<br><b>Từ đúng:</b> green infrastructure = hệ thống hạ tầng xanh (rừng đô thị, mặt đường thấm nước...).<br><b>Tại sao đúng:</b> Infrastructure chỉ các công trình, 'green' định nghĩa loại thân thiện môi trường.<br><b>Tại sao các lựa chọn khác sai:</b> intersection giao lộ; migration di cư; arbitration trọng tài."
+    explain: "<b>Ý câu:</b> Đầu tư vào các công trình hạ tầng thân thiện môi trường để giảm ô nhiễm.<br><b>Từ đúng:</b> green infrastructure = hệ thống/khối cơ sở hạ tầng xanh (rừng đô thị, mặt đường thấm nước...).<br><b>Tại sao đúng:</b> Infrastructure chỉ các công trình, dịch vụ thiết yếu ở đô thị; green infrastructure là cụm chuyên dụng.<br><b>Tại sao các lựa chọn khác sai:</b> intersection là giao lộ; migration di cư; arbitration là trọng tài — không phù hợp."
   },
   {
-    q: "Cities grow economically through industrial __________.",
+    q: "When industrial zones cluster near transport hubs, cities experience economic __________, attracting new firms and increasing productivity.",
     a: ["deforestation","agglomeration","erosion","translation"],
     c: "agglomeration",
-    explanation: "<b>Ý câu:</b> Khi các khu công nghiệp tập trung gần nút giao thông, đô thị được hưởng lợi về kinh tế.<br><b>Từ đúng:</b> agglomeration = hiệu ứng tập trung kinh tế.<br><b>Tại sao đúng:</b> Agglomeration mô tả lợi ích từ việc doanh nghiệp tập trung (spillovers, nhà cung ứng...).<br><b>Tại sao các lựa chọn khác sai:</b> deforestation phá rừng; erosion xói mòn; translation là dịch thuật."
+    explain: "<b>Ý câu:</b> Khi các khu công nghiệp tập trung gần nút giao thông, đô thị được hưởng lợi về kinh tế.<br><b>Từ đúng:</b> agglomeration = hiệu ứng tập trung kinh tế.<br><b>Tại sao đúng:</b> Agglomeration mô tả lợi ích từ việc doanh nghiệp tập trung (spillovers, nhà cung ứng...).<br><b>Tại sao các lựa chọn khác sai:</b> deforestation phá rừng; erosion xói mòn; translation là dịch thuật."
   }
 ];
 
-/* ------------------------------ LOGIC ------------------------------ */
-
+/* ------------------------------ STATE ------------------------------ */
 let index = 0;
-let answers = {};
+let answers = {};        // stores user's selected option (text) per index
+let showExplain = false; // toggle explanation visible for current question
 
+/* ------------------------------ RENDER ------------------------------ */
 function renderQuiz() {
   const q = QUESTIONS[index];
   const userAns = answers[index];
   const total = QUESTIONS.length;
 
-  document.getElementById("quiz-section").innerHTML = `
+  const quizSection = document.getElementById('quiz-section');
+
+  // add subtle expand animation each render
+  quizSection.classList.remove('urban-expand');
+  void quizSection.offsetWidth;
+  quizSection.classList.add('urban-expand');
+
+  quizSection.innerHTML = `
     <div class="fade">
 
-      <!-- Question header -->
-      <div class="flex justify-between mb-4">
-        <div class="text-sm text-slate-500 flex items-center gap-1">
-          <i data-lucide="map-pin" class="w-4 h-4"></i> Question
+      <!-- header -->
+      <div class="flex justify-between items-center mb-4">
+        <div class="text-sm text-slate-500 flex items-center gap-2">
+          <i data-lucide="map-pin" class="w-4 h-4"></i>
+          <span>Question</span>
         </div>
         <div class="text-lg font-semibold">${index+1} / ${total}</div>
       </div>
 
-      <!-- Question card -->
-      <div class="p-5 border rounded-xl bg-white/70 shadow-md mb-4 fade">
-        <p class="font-semibold text-slate-800 text-lg mb-4">
-          ${q.q}
-        </p>
+      <!-- question card -->
+      <div class="p-6 border rounded-2xl bg-white/90 shadow mb-4">
+        <p class="question-text font-semibold text-slate-800 text-xl mb-4">${q.q}</p>
 
-        <!-- Options -->
-        ${q.a.map(opt => `
-          <button onclick="choose('${opt}')"
-            class="w-full text-left p-3 rounded-lg mb-2 border transition-all duration-200
-              ${userAns===opt 
-                ? (opt===q.c 
-                    ? 'border-emerald-500 bg-emerald-100' 
-                    : 'border-rose-500 bg-rose-100')
-                : 'border-slate-300 bg-white hover:bg-slate-100'}">
-            ${opt}
-          </button>
-        `).join("")}
+        <div id="options" class="space-y-3">
+          ${q.a.map(opt => {
+            const cls = userAns === opt
+              ? (opt === q.c ? 'border-emerald-500 bg-emerald-100' : 'border-rose-500 bg-rose-100')
+              : 'border-slate-300 bg-white hover:bg-slate-100';
+            return `<button class="option w-full text-left p-4 rounded-xl mb-0 border transition ${cls}" onclick="choose('${escapeJs(opt)}')">${opt}</button>`;
+          }).join('')}
+        </div>
 
-        <!-- Answer + Explanation -->
         ${userAns ? `
-          <div class="mt-4 p-4 border rounded-lg bg-slate-50 slide
-              ${userAns===q.c ? 'border-emerald-400' : 'border-rose-400'}">
-
-            <p class="text-sm">
-              <b>Correct answer:</b>
-              <span class="text-emerald-600">${q.c}</span>
-            </p>
-
-            <p class="text-sm mt-1">
-              Your answer:
-              <span class="${userAns===q.c?'text-emerald-600':'text-rose-600'} font-semibold">${userAns}</span>
-            </p>
-
-            <div class="mt-3 p-3 rounded-lg bg-white border border-slate-200">
-              <p class="text-sm text-slate-700">
-                <b>Explanation:</b> ${q.explanation}
-              </p>
-            </div>
-
+          <div class="mt-4 flex gap-3">
+            <button id="explain-toggle" class="px-4 py-2 rounded-lg border bg-white hover:bg-slate-100">` + (showExplain ? 'Ẩn giải thích' : 'Xem giải thích') + `</button>
+            <div class="flex-1"></div>
           </div>
-        ` : ""}
+
+          <div id="explain-box" class="explain-box mt-4 p-4 rounded-lg bg-slate-50 border ${showExplain ? 'show' : ''}">
+            <p class="text-base text-slate-700 explain-text"><b>Đáp án đúng:</b> <span class="text-emerald-600">${q.c}</span></p>
+            <div class="mt-2 text-slate-700 explain-text">${q.explain}</div>
+          </div>
+        ` : ''}
 
       </div>
 
-      <!-- Navigation buttons -->
+      <!-- nav -->
       <div class="flex justify-between items-center">
-        <button onclick="prev()" ${index===0?'disabled':''}
-          class="px-4 py-2 rounded-lg border bg-white hover:bg-slate-100 disabled:opacity-40">
-          Previous
-        </button>
+        <button onclick="prev()" ${index===0 ? 'disabled' : ''} class="px-6 py-3 rounded-xl border bg-white hover:bg-slate-100 disabled:opacity-40">Previous</button>
 
-        <button onclick="next()"
-          class="px-4 py-2 rounded-lg bg-sky-700 text-white hover:bg-sky-800">
+        <button onclick="next()" class="px-6 py-3 rounded-xl bg-sky-700 text-white hover:bg-sky-800">
           ${index < total - 1 ? 'Next' : 'Finish'}
         </button>
       </div>
 
-      <!-- Progress bar -->
+      <!-- progress -->
       <div class="w-full bg-slate-300 h-2 mt-5 rounded-full">
         <div class="h-2 bg-sky-600 rounded-full" style="width:${((index+1)/total)*100}%"></div>
       </div>
@@ -233,23 +243,48 @@ function renderQuiz() {
     </div>
   `;
 
+  // re-register icons
   lucide.createIcons();
+
+  // attach explain toggle listener if explanation exists
+  const explainToggle = document.getElementById('explain-toggle');
+  if (explainToggle) {
+    explainToggle.addEventListener('click', () => {
+      showExplain = !showExplain;
+      renderQuiz();
+    });
+  }
 }
 
+/* ------------------------------ HELPERS ------------------------------ */
+// escape single quotes for inline onclick strings
+function escapeJs(s) {
+  return s.replace(/'/g, "\\'");
+}
+
+/* ------------------------------ ACTIONS ------------------------------ */
 function choose(opt) {
   answers[index] = opt;
+  showExplain = false; // hide explain when new selection made
   renderQuiz();
 }
 
 function next() {
-  if (index < QUESTIONS.length - 1) index++;
-  else showScore();
-  renderQuiz();
+  if (index < QUESTIONS.length - 1) {
+    index++;
+    showExplain = false;
+    renderQuiz();
+  } else {
+    showScore();
+  }
 }
 
 function prev() {
-  if (index > 0) index--;
-  renderQuiz();
+  if (index > 0) {
+    index--;
+    showExplain = false;
+    renderQuiz();
+  }
 }
 
 function showScore() {
@@ -258,31 +293,28 @@ function showScore() {
     if (answers[i] === q.c) correct++;
   });
 
-  document.getElementById("quiz-section").innerHTML = `
-    <div class="fade text-center p-6 rounded-xl bg-white/80 border shadow">
-      <i data-lucide="trophy" class="w-10 h-10 text-amber-500 mx-auto mb-3"></i>
-      <h2 class="text-2xl font-bold">Quiz Completed</h2>
-
-      <p class="text-lg mt-2">Score: <b>${correct}</b> / ${QUESTIONS.length}</p>
-      <p class="text-slate-600 mt-1">(${Math.round(correct/QUESTIONS.length*100)}%)</p>
-
-      <button onclick="restart()"
-        class="mt-5 px-5 py-2 bg-sky-700 text-white rounded-lg hover:bg-sky-800 transition">
-        Retake Quiz
-      </button>
+  document.getElementById('quiz-section').innerHTML = `
+    <div class="fade text-center p-8 rounded-2xl bg-white/90 border shadow">
+      <i data-lucide="trophy" class="w-12 h-12 text-amber-500 mx-auto mb-4"></i>
+      <h2 class="text-3xl font-bold mb-3">Quiz Completed</h2>
+      <p class="text-xl mb-1">Score: <strong>${correct}</strong> / ${QUESTIONS.length}</p>
+      <p class="text-slate-600 mb-6">(${Math.round((correct/QUESTIONS.length)*100)}%)</p>
+      <button onclick="restart()" class="px-6 py-3 bg-sky-700 text-white rounded-xl hover:bg-sky-800">Retake Quiz</button>
     </div>
   `;
-
   lucide.createIcons();
 }
 
 function restart() {
   answers = {};
   index = 0;
+  showExplain = false;
   renderQuiz();
 }
 
+/* ------------------------------ START ------------------------------ */
 renderQuiz();
+
 </script>
 </body>
 </html>
